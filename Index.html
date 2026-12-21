@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Retrô — Básica, Científica e Conversor</title>
+<meta name="description" content="Calculadora básica e científica com histórico, conversor de moedas e unidades, parênteses, seno, cosseno, log e muito mais.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calculadora Retrô Melhorada">
+<meta property="og:description" content="Básica, científica e conversor de moedas e unidades.">
+<meta property="og:image" content="__ZAPIA_SITE_ORIGIN__/_z/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="__ZAPIA_SITE_URL__/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calc ">
+<link rel="apple-touch-icon" href="__ZAPIA_SITE_URL__/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#000;--body:#000;--border:#333;--title:#fff;--btn:#333;--btn-text:#fff;--op:#ff9500;--op-text:#fff;--foot:#888;--panel:#1c1c1e;--screen-text:#fff;--accent:#ff9500}
+body.tema-retro{--bg:#252522;--body:#d5c5a4;--border:#9b8968;--title:#403725;--btn:#eee0c2;--btn-text:#403725;--op:#d39a55;--op-text:#fff;--foot:#66583e;--panel:#efe3c8;--screen-text:#a9e6a3;--accent:#657e54}
+body.tema-neon{--bg:#12001f;--body:#24103d;--border:#a855f7;--title:#f0abfc;--btn:#3b1d63;--btn-text:#fae8ff;--op:#ec4899;--op-text:#fff;--foot:#c084fc;--panel:#1b0b30;--screen-text:#22d3ee;--accent:#a3e635}
+body.tema-azul{--bg:#071224;--body:#0b1e3a;--border:#2563eb;--title:#eff6ff;--btn:#1e3a5f;--btn-text:#fff;--op:#3b82f6;--op-text:#fff;--foot:#93c5fd;--panel:#0f2a4d;--screen-text:#bae6fd;--accent:#3b82f6}
+.temaGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.temaBtn{min-height:64px;border-radius:16px;border:2px solid #444;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;padding:12px;touch-action:manipulation}
+.corCustom{background:var(--panel);border-radius:16px;padding:14px;margin-top:4px}
+input[type=color]{width:100%;height:60px;border:1px solid #444;border-radius:14px;background:var(--panel);padding:6px;margin:8px 0 12px;cursor:pointer}
+.corCustom p{color:var(--foot);font-size:13px;line-height:1.5;margin-top:8px}
+body{min-height:100vh;background:var(--bg);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px 12px 96px;color:var(--title);transition:.25s}
+.wrap{width:100%;max-width:560px;margin:0 auto}
+.topbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.chip{min-height:44px;padding:10px 14px;border-radius:999px;border:2px solid #444;background:#1c1c1e;color:#fff;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.chip.ativo{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.tema-retro .chip{background:#403725;color:#fff}
+.calc{background:var(--body);border:2px solid var(--border);border-radius:28px;padding:18px 14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+body.tema-retro .calc{border:5px solid var(--border);border-radius:22px;box-shadow:8px 10px 0 #151512}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.head h1{font-size:17px;letter-spacing:1px}
+.menu{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.menu button{flex:1;min-width:100px;min-height:44px;border-radius:999px;border:1px solid #444;background:var(--panel);color:var(--title);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;padding:10px 6px;touch-action:manipulation}
+.menu button.ativo{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tela{min-height:118px;padding:14px 8px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-end;text-align:right;overflow:hidden}
+body.tema-retro .tela{background:#26342a;border:5px solid var(--border);border-radius:10px;margin-bottom:8px}
+.expr{color:var(--foot);font-size:clamp(16px,4.5vw,22px);min-height:26px;word-break:break-all}
+.valor{color:var(--screen-text);font-size:clamp(38px,11vw,58px);font-weight:800;line-height:1.1;word-break:break-all}
+.modo{color:var(--accent);font-size:11px;font-weight:800;letter-spacing:2px}
+.sci{display:none;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.sci.on{display:grid}
+button.tecla{min-height:56px;height:56px;border:none;border-radius:999px;background:var(--btn);color:var(--btn-text);font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;touch-action:manipulation;user-select:none}
+button.tecla:active{transform:scale(.94);opacity:.85}
+button.tecla.sci-btn{height:48px;min-height:44px;font-size:13px;border-radius:14px}
+button.tecla.op{background:var(--op);color:var(--op-text);font-size:26px}
+button.tecla.top{background:#505050;color:#fff}
+body.tema-retro button.tecla.top{background:#cbbd9b;color:#403725}
+.botoes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.botoes button:nth-child(4n){background:var(--op);color:var(--op-text);font-size:26px}
+.feedback{min-height:22px;text-align:center;color:var(--accent);font-weight:800;font-size:13px;margin-top:8px}
+.extras{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.extras button{flex:1;min-height:44px;border-radius:12px;border:1px solid #444;background:var(--panel);color:var(--title);font-weight:700;font-size:13px;padding:10px 6px;cursor:pointer;font-family:inherit;touch-action:manipulation}
+.historico{margin-top:16px;background:var(--panel);border-radius:16px;padding:12px}
+.historico h2{font-size:13px;letter-spacing:2px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.historico h2 button{border:none;background:none;color:#ff453a;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:10px;min-height:44px}
+#listaHistorico{list-style:none;max-height:190px;overflow:auto}
+#listaHistorico li{padding:10px 6px;border-bottom:1px solid rgba(128,128,128,.25);font-size:16px;text-align:right;cursor:pointer;min-height:44px}
+#listaHistorico li small{display:block;color:var(--foot);font-size:13px}
+.vazio{color:var(--foot);font-size:13px;text-align:center;padding:10px}
+.conv{display:none}
+.conv.on{display:block}
+label{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--foot);text-transform:uppercase}
+select,input[type=number]{width:100%;min-height:52px;border-radius:14px;border:1px solid #444;background:var(--panel);color:var(--title);font-size:17px;padding:12px;margin:6px 0 12px;font-family:inherit}
+.linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swap{width:100%;min-height:48px;border-radius:999px;border:none;background:var(--accent);color:#fff;font-weight:900;font-size:16px;cursor:pointer;font-family:inherit;margin-bottom:10px}
+.resultado{background:var(--panel);border-radius:16px;padding:16px;text-align:center;margin-top:4px}
+.resultado b{font-size:clamp(26px,8vw,40px);word-break:break-all}
+.resultado p{color:var(--foot);font-size:13px;margin-top:6px;line-height:1.5}
+.rodape{text-align:center;color:var(--foot);font-size:11px;margin-top:14px;line-height:1.6;letter-spacing:1px}
+noscript p{background:#fff3cd;color:#333;padding:12px;border-radius:12px;text-align:center}
+@media(min-width:640px){.sci{grid-template-columns:repeat(8,1fr)} button.tecla{height:64px}}
+@media(max-width:380px){.sci{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <main class="calc" data-zid="calculadora">
+    <div class="head">
+      <h1 data-zid="titulo">RETRO CALC+</h1>
+      <button class="chip" id="btnAngulo" onclick="alternarAngulo()">RAD</button>
+    </div>
+    <div style="color:var(--foot);font-size:12px">Simples. Rápida. Prática</div>
+
+    <nav class="menu" data-zid="menu">
+      <button id="tab-basica" class="ativo" onclick="modo('basica')">＋− Básica</button>
+      <button id="tab-cientifica" onclick="modo('cientifica')">ƒ(x) Científica</button>
+      <button id="tab-conversao" onclick="modo('conversao')">⇄ Conversão</button>
+      <button id="tab-cor" onclick="modo('cor')">🎨 Cor</button>
+    </nav>
+
+    <div id="painelCalc">
+      <div class="tela" data-zid="tela" aria-live="polite">
+        <div class="modo" id="modoCalc">BÁSICA</div>
+        <div class="expr" id="expressao">pronta pra calcular</div>
+        <div class="valor" id="tela">0</div>
+      </div>
+
+      <div class="sci" id="sci">
+        <button class="tecla sci-btn" onclick="inserir('(')">(</button>
+        <button class="tecla sci-btn" onclick="inserir(')')">)</button>
+        <button class="tecla sci-btn" onclick="memoriaLimpar()">mc</button>
+        <button class="tecla sci-btn" onclick="memoriaSomar(1)">m+</button>
+        <button class="tecla sci-btn" onclick="memoriaSomar(-1)">m−</button>
+        <button class="tecla sci-btn" onclick="memoriaLer()">mr</button>
+        <button class="tecla sci-btn" onclick="inserir('abs(')">|x|</button>
+        <button class="tecla sci-btn" onclick="inserir('^2')">x²</button>
+        <button class="tecla sci-btn" onclick="inserir('^3')">x³</button>
+        <button class="tecla sci-btn" onclick="inserir('^')">xʸ</button>
+        <button class="tecla sci-btn" onclick="inserir('e^(')">eˣ</button>
+        <button class="tecla sci-btn" onclick="inserir('10^(')">10ˣ</button>
+        <button class="tecla sci-btn" onclick="inserir('1/(')">¹⁄ₓ</button>
+        <button class="tecla sci-btn" onclick="inserir('sqrt(')">√x</button>
+        <button class="tecla sci-btn" onclick="inserir('cbrt(')">∛x</button>
+        <button class="tecla sci-btn" onclick="inserir('ln(')">ln</button>
+        <button class="tecla sci-btn" onclick="inserir('log(')">log₁₀</button>
+        <button class="tecla sci-btn" onclick="inserir('!')">x!</button>
+        <button class="tecla sci-btn" onclick="inserir('sin(')">sin</button>
+        <button class="tecla sci-btn" onclick="inserir('cos(')">cos</button>
+        <button class="tecla sci-btn" onclick="inserir('tan(')">tan</button>
+        <button class="tecla sci-btn" onclick="inserir('e')">e</button>
+        <button class="tecla sci-btn" onclick="inserir('pi')">π</button>
+        <button class="tecla sci-btn" onclick="inserir('rand()')">Rand</button>
+      </div>
+
+      <div class="botoes" data-zid="botoes">
+        <button class="tecla top" onclick="apagar()">⌫</button>
+        <button class="tecla top" onclick="limpar()">AC</button>
+        <button class="tecla top" onclick="inserir('%')">%</button>
+        <button class="tecla" onclick="inserir('/')">÷</button>
+
+        <button class="tecla" onclick="inserir('7')">7</button>
+        <button class="tecla" onclick="inserir('8')">8</button>
+        <button class="tecla" onclick="inserir('9')">9</button>
+        <button class="tecla" onclick="inserir('*')">×</button>
+
+        <button class="tecla" onclick="inserir('4')">4</button>
+        <button class="tecla" onclick="inserir('5')">5</button>
+        <button class="tecla" onclick="inserir('6')">6</button>
+        <button class="tecla" onclick="inserir('-')">−</button>
+
+        <button class="tecla" onclick="inserir('1')">1</button>
+        <button class="tecla" onclick="inserir('2')">2</button>
+        <button class="tecla" onclick="inserir('3')">3</button>
+        <button class="tecla" onclick="inserir('+')">+</button>
+
+        <button class="tecla" onclick="inserirParenteses()" id="btnPar">()</button>
+        <button class="tecla" onclick="inserir('0')">0</button>
+        <button class="tecla" onclick="inserir('.')">,</button>
+        <button class="tecla" onclick="calcular()">=</button>
+      </div>
+
+      <div class="extras">
+        <button onclick="copiarResultado()">📋 Copiar resultado</button>
+        <button onclick="somClique()">🔊 Som: <span id="somEstado">off</span></button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+
+      <section class="historico" data-zid="historico">
+        <h2>HISTÓRICO <button onclick="limparHistorico()">limpar</button></h2>
+        <ul id="listaHistorico"><li class="vazio">Nenhum cálculo ainda. Toca num resultado pra reusar.</li></ul>
+      </section>
+    </div>
+
+    <div class="conv" id="painelConv" data-zid="conversor">
+      <label for="tipoConv">Tipo</label>
+      <select id="tipoConv" onchange="montarUnidades();converter()">
+        <option value="moeda">💵 Moedas e unidades — moedas</option>
+        <option value="comprimento">📏 Comprimento</option>
+        <option value="peso">⚖️ Peso</option>
+        <option value="temperatura">🌡️ Temperatura</option>
+        <option value="tempo">⏱️ Tempo</option>
+      </select>
+      <label for="valorConv">Valor</label>
+      <input type="number" id="valorConv" value="100" inputmode="decimal" oninput="converter()">
+      <div class="linha2">
+        <div><label for="deConv">De</label><select id="deConv" onchange="converter()"></select></div>
+        <div><label for="paraConv">Para</label><select id="paraConv" onchange="converter()"></select></div>
+      </div>
+      <div id="taxaArea"><label for="taxaConv">Cotação: 1 unidade de origem vale quanto na moeda de destino?</label><input type="number" id="taxaConv" min="0" step="any" inputmode="decimal" placeholder="Digite a cotação" oninput="converter()"></div>
+      <button class="swap" onclick="trocarConv()">⇅ Inverter</button>
+      <div class="resultado"><b id="resultadoConv">—</b><p id="detalheConv"></p></div>
+      <p style="color:var(--foot);font-size:12px;margin-top:10px;line-height:1.5">Para converter moedas, informe a cotação manualmente. Não há cotação ao vivo.</p>
+    </div>
+
+    <div class="conv" id="painelCor" data-zid="aba-cor">
+      <label>Escolha o tema</label>
+      <div class="temaGrid">
+        <button class="temaBtn" style="background:#000;color:#ff9500;border-color:#ff9500" onclick="tema('',this)">🟠 Preto / Laranja</button>
+        <button class="temaBtn" style="background:#d5c5a4;color:#403725;border-color:#9b8968" onclick="tema('tema-retro',this)">🟤 Retrô</button>
+        <button class="temaBtn" style="background:#24103d;color:#f0abfc;border-color:#a855f7" onclick="tema('tema-neon',this)">💜 Neon</button>
+        <button class="temaBtn" style="background:#0b1e3a;color:#bae6fd;border-color:#2563eb" onclick="tema('tema-azul',this)">🔵 Azul</button>
+      </div>
+      <div class="corCustom">
+        <label for="corPersonalizada">Ou escolha sua cor</label>
+        <input type="color" id="corPersonalizada" value="#ff9500" onchange="aplicarCor(this.value)" oninput="aplicarCor(this.value)">
+        <button class="swap" onclick="resetarCor()">Voltar pra cor do tema</button>
+        <p>Essa cor muda os botões de operação e os destaques na hora, sem recarregar a página.</p>
+      </div>
+    </div>
+
+    <div class="rodape">BÁSICA • CIENTÍFICA • CONVERSÃO • COR<br>Adaptada pra celular e tablet • Teclado do PC funciona</div>
+  </main>
+  <noscript><p>Abra num navegador pra usar a calculadora — precisa de JavaScript ligado.</p></noscript>
+</div>
+
+<script>
+var telaEl=document.getElementById("tela"),exprEl=document.getElementById("expressao"),feedEl=document.getElementById("feedback"),histEl=document.getElementById("listaHistorico");
+var expr="", resultado=false, historico=[], memoria=0, temMemoria=false, somLigado=false, audioCtx=null, rad=true;
+function beep(f){if(!somLigado)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=f||600;g.gain.value=.07;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.08);o.stop(audioCtx.currentTime+.09);}catch(e){}}
+function vibrar(){if(navigator.vibrate)navigator.vibrate(10);}
+function feedback(m){feedEl.textContent=m;setTimeout(function(){feedEl.textContent=""},2400);}
+function formatar(v){if(v==="Erro")return"Erro";var n=parseFloat(v);if(!isFinite(n))return"Erro";if(n!==0&&(Math.abs(n)>=1e12||Math.abs(n)<1e-9))return n.toExponential(6).replace(".",",");var r=Math.round(n*1e10)/1e10;var p=String(r).split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return p.join(",");}
+function bonito(s){return s.replace(/\*/g,"×").replace(/\//g,"÷").replace(/-/g,"−").replace(/\./g,",") .replace(/pi/g,"π").replace(/sqrt/g,"√").replace(/cbrt/g,"∛");}
+function mostrar(){
+  if(!expr) telaEl.textContent="0";
+  else if(/^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(expr)){
+    telaEl.textContent=formatar(expr);
+    if(expr.endsWith(".")) telaEl.textContent+=",";
+    else if(/\.\d*0$/.test(expr)) telaEl.textContent=expr.replace(".",",");
+  } else telaEl.textContent=bonito(expr);
+  exprEl.textContent=temMemoria?("memória: "+formatar(String(memoria))):"toque nos números";
+  if(!expr)exprEl.textContent="pronta pra calcular";
+}
+function inserir(t){
+  beep(650);vibrar();
+  if(expr==="Erro"||(resultado&&/^[0-9.]$/.test(t)))expr="";
+  resultado=false;
+  if(t==="."){
+    var last=expr.match(/(?:\d*\.?\d*)$/);
+    if(last&&last[0].includes("."))return;
+    if(!last||last[0]==="")t="0.";
+  }
+  expr+=t; mostrar();
+}
+function inserirParenteses(){
+  var abre=(expr.match(/\(/g)||[]).length-(expr.match(/\)/g)||[]).length;
+  if(abre>0 && /[0-9)!%e]$/.test(expr))inserir(")");else inserir("(");
+}
+function apagar(){
+  beep(400);
+  if(expr==="Erro"){expr="";resultado=false;}
+  else {var fun=expr.match(/(?:sin|cos|tan|sqrt|cbrt|abs|ln|log)\($|rand\(\)$|pi$/);expr=fun?expr.slice(0,-fun[0].length):expr.slice(0,-1);resultado=false;}
+  mostrar();
+}
+function limpar(){expr="";resultado=false;mostrar();}
+/* --- avaliador seguro (sem eval) --- */
+function tokenizar(s){
+  var tokens=[],i=0;
+  while(i<s.length){
+    var c=s[i];
+    if(c===" "){i++;continue;}
+    if(/[0-9.]/.test(c)){var match=s.slice(i).match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);if(!match)throw new Error("número inválido");i+=match[0].length;tokens.push({t:"num",v:Number(match[0])});continue;}
+    if(/[a-z]/.test(c)){var id="";while(i<s.length&&/[a-z]/.test(s[i]))id+=s[i++];tokens.push({t:"id",v:id});continue;}
+    tokens.push({t:c,v:c});i++;
+  }
+  return tokens;
+}
+function avaliar(s){
+  var tokens=tokenizar(s),pos=0;
+  function peek(){return tokens[pos];}
+  function next(){return tokens[pos++];}
+  function erro(){throw new Error("erro");}
+  function parseExpr(){var v=parseTerm();while(peek()&&(peek().t==="+"||peek().t==="-")){var op=next().t;var r=parseTerm();v=op==="+"?v+r:v-r;}return v;}
+  function parseTerm(){var v=parseFactor();while(true){var p=peek();if(!p)break;if(p.t==="*"||p.t==="/"){next();var r=parseFactor();v=p.t==="*"?v*r:v/r;}else if(p.t==="("||p.t==="id"){var r2=parseFactor();v=v*r2;}else break;}return v;}
+  function parseFactor(){var v=parsePostfix();if(peek()&&peek().t==="^"){next();var e=parseFactor();return Math.pow(v,e);}return v;}
+  function parsePostfix(){var v=parseUnary();while(peek()&&(peek().t==="!"||peek().t==="%")){var op=next().t;if(op==="%")v=v/100;else{if(v<0||Math.floor(v)!==v||v>170)erro();var f=1;for(var i=2;i<=v;i++)f*=i;v=f;}}return v;}
+  function parseUnary(){if(peek()&&peek().t==="-"){next();return -parseUnary();}if(peek()&&peek().t==="+"){next();return parseUnary();}return parsePrimary();}
+  function parsePrimary(){
+    var tok=next();if(!tok)erro();
+    if(tok.t==="num")return tok.v;
+    if(tok.t==="("){var v=parseExpr();if(!peek()||peek().t!==")")erro();next();return v;}
+    if(tok.t==="id"){
+      if(tok.v==="pi")return Math.PI;
+      if(tok.v==="e")return Math.E;
+      if(tok.v==="rand"){if(peek()&&peek().t==="("){next();if(!peek()||peek().t!==")")erro();next();}return Math.random();}
+      if(!peek()||peek().t!=="(")erro();next();var a=parseExpr();if(!peek()||peek().t!==")")erro();next();
+      var ang=rad?a:a*Math.PI/180;
+      if(tok.v==="sin")return Math.sin(ang); if(tok.v==="cos")return Math.cos(ang); if(tok.v==="tan")return Math.tan(ang);
+      if(tok.v==="abs")return Math.abs(a); if(tok.v==="sqrt")return a<0?NaN:Math.sqrt(a); if(tok.v==="cbrt")return Math.cbrt(a);
+      if(tok.v==="ln")return a<=0?NaN:Math.log(a); if(tok.v==="log")return a<=0?NaN:Math.log10(a);
+      if(tok.v==="exp")return Math.exp(a);
+      erro();
+    }
+    erro();
+  }
+  var v=parseExpr();if(pos<tokens.length)erro();return v;
+}
+function calcular(){beep(900);vibrar();if(!expr){return;}try{var r=avaliar(expr);if(!isFinite(r))throw new Error("x");var exprTxt=bonito(expr);var res=String(Number(r.toPrecision(12)));adicionarHistorico(exprTxt,res);exprEl.textContent=exprTxt+" =";expr=res;resultado=true;telaEl.textContent=formatar(res);}catch(e){exprEl.textContent=bonito(expr)+" =";expr="Erro";resultado=true;telaEl.textContent="Erro";}}
+function adicionarHistorico(e,r){historico.unshift({expr:e,res:r});if(historico.length>30)historico.pop();var h="";for(var i=0;i<historico.length;i++)h+='<li onclick="usarHistorico('+i+')"><small>'+historico[i].expr+'</small>= '+formatar(historico[i].res)+'</li>';histEl.innerHTML=h;}
+function usarHistorico(i){expr=historico[i].res;resultado=false;mostrar();}
+function limparHistorico(){historico=[];histEl.innerHTML='<li class="vazio">Histórico limpo.</li>';}
+function memoriaLimpar(){memoria=0;temMemoria=false;feedback("Memória limpa");mostrar();}
+function memoriaSomar(s){try{var v=avaliar(expr||"0");memoria+=s*v;temMemoria=true;feedback("Memória: "+formatar(String(memoria)));}catch(e){feedback("Faça uma conta primeiro");}mostrar();}
+function memoriaLer(){if(!temMemoria){feedback("Memória vazia — use m+ primeiro");return;}expr=String(memoria);resultado=false;mostrar();}
+function copiarCaso(s){} 
+function copiarResultado(){var txt=telaEl.textContent;function ok(){feedback("Copiado: "+txt);}function fb(){var ta=document.createElement("textarea");ta.value=txt.replace(/\./g,"").replace(",",".");document.body.appendChild(ta);ta.select();try{document.execCommand("copy");ok();}catch(e){feedback("Resultado: "+txt);}document.body.removeChild(ta);}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt.replace(/\./g,"").replace(",",".")).then(ok,fb);else fb();}
+function somClique(){somLigado=!somLigado;document.getElementById("somEstado").textContent=somLigado?"on":"off";if(somLigado)beep(800);}
+function alternarAngulo(){rad=!rad;document.getElementById("btnAngulo").textContent=rad?"RAD":"DEG";feedback(rad?"Ângulos em radianos":"Ângulos em graus");}
+function tema(nome,btn){document.body.classList.remove("tema-retro","tema-neon","tema-azul");if(nome)document.body.classList.add(nome);document.body.style.removeProperty("--accent");document.body.style.removeProperty("--op");var cp=document.getElementById("corPersonalizada");if(cp)cp.value="#ff9500";feedback("Tema aplicado");}
+function aplicarCor(v){document.body.style.setProperty("--accent",v);document.body.style.setProperty("--op",v);}
+function resetarCor(){document.body.style.removeProperty("--accent");document.body.style.removeProperty("--op");var cp=document.getElementById("corPersonalizada");if(cp)cp.value="#ff9500";feedback("Cor volta pra do tema");}
+function modo(m){
+  ["basica","cientifica","conversao","cor"].forEach(function(x){document.getElementById("tab-"+x).classList.toggle("ativo",x===m);});
+  document.getElementById("painelCalc").style.display=(m==="conversao"||m==="cor")?"none":"block";
+  document.getElementById("painelConv").classList.toggle("on",m==="conversao");
+  document.getElementById("painelCor").classList.toggle("on",m==="cor");
+  document.getElementById("sci").classList.toggle("on",m==="cientifica");
+  document.getElementById("modoCalc").textContent=m==="cientifica"?"CIENTÍFICA":"BÁSICA";
+  if(m==="conversao")converter();
+}
+/* --- conversor --- */
+var dados={
+  moeda:{unidades:[["BRL","R$ — Real (BRL)",1],["USD","$ — Dólar (USD)",5.8098],["EUR","€ — Euro (EUR)",6.22],["GBP","£ — Libra (GBP)",7.41]],padrao:["USD","BRL"]},
+  comprimento:{unidades:[["m","metros (m)",1],["km","quilômetros (km)",1000],["cm","centímetros (cm)",0.01],["mm","milímetros (mm)",0.001],["mi","milhas",1609.34],["pol","polegadas",0.0254]],padrao:["km","m"]},
+  peso:{unidades:[["kg","quilos (kg)",1],["g","gramas (g)",0.001],["lb","libras (lb)",0.453592],["t","toneladas (t)",1000]],padrao:["kg","g"]},
+  tempo:{unidades:[["s","segundos (s)",1],["min","minutos",60],["h","horas (h)",3600]],padrao:["h","min"]}
+};
+function montarUnidades(){
+  var tipo=document.getElementById("tipoConv").value;
+  document.getElementById("taxaArea").style.display=tipo==="moeda"?"block":"none";
+  var temp=tipo==="temperatura";
+  var lista=temp?[["C","°C — Celsius"],["F","°F — Fahrenheit"],["K","K — Kelvin"]]:dados[tipo].unidades;
+  var pad=temp?["C","F"]:dados[tipo].padrao;
+  function preencher(id,sel){var el=document.getElementById(id);el.innerHTML="";for(var i=0;i<lista.length;i++){var o=document.createElement("option");o.value=lista[i][0];o.textContent=lista[i][1];if(lista[i][0]===sel)o.selected=true;el.appendChild(o);}}
+  preencher("deConv",pad[0]);preencher("paraConv",pad[1]);
+}
+function fator(tipo,codigo){var l=dados[tipo].unidades;for(var i=0;i<l.length;i++)if(l[i][0]===codigo)return l[i][2];return 1;}
+function converter(){
+  var tipo=document.getElementById("tipoConv").value,valor=parseFloat(document.getElementById("valorConv").value);
+  var de=document.getElementById("deConv").value,para=document.getElementById("paraConv").value;
+  var out=document.getElementById("resultadoConv"),det=document.getElementById("detalheConv");
+  if(isNaN(valor)){out.textContent="—";det.textContent="Digite um valor";return;}
+  var r;
+  if(tipo==="temperatura"){
+    var c=de==="C"?valor:de==="F"?(valor-32)*5/9:valor-273.15;
+    r=para==="C"?c:para==="F"?c*9/5+32:c+273.15;
+  }else if(tipo==="moeda"){var taxa=parseFloat(document.getElementById("taxaConv").value);if(de===para)r=valor;else if(!isFinite(taxa)||taxa<=0){out.textContent="—";det.textContent="Informe uma cotação válida.";return;}else r=valor*taxa;}else{r=valor*fator(tipo,de)/fator(tipo,para);}
+  out.textContent=formatar(String(Math.round(r*1000000)/1000000))+" "+para;
+  det.textContent=formatar(String(valor))+" "+de+" = "+formatar(String(Math.round(r*1000000)/1000000))+" "+para;
+}
+function trocarConv(){var a=document.getElementById("deConv"),b=document.getElementById("paraConv");var t=a.value;a.value=b.value;b.value=t;var taxa=document.getElementById("taxaConv");if(parseFloat(taxa.value)>0)taxa.value=String(1/parseFloat(taxa.value));converter();}
+document.addEventListener("keydown",function(e){
+  var conv=document.getElementById("painelConv").classList.contains("on");
+  if(conv)return;
+  if(e.key>="0"&&e.key<="9")inserir(e.key);
+  else if(e.key==="."||e.key===",")inserir(".");
+  else if(e.key==="+"||e.key==="-"||e.key==="*"||e.key==="/")inserir(e.key==="-"?"-":e.key);
+  else if(e.key==="^")inserir("^");
+  else if(e.key==="("||e.key===")")inserir(e.key);
+  else if(e.key==="Enter"||e.key==="="){e.preventDefault();calcular();}
+  else if(e.key==="Escape")limpar();
+  else if(e.key==="Backspace")apagar();
+  else if(e.key==="%")inserir("%");
+});
+montarUnidades();converter();mostrar();
+</script>
+</body>
+</html>
